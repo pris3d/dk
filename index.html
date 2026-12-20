@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Super Nintendo NFC - Pris3D</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background-color: #000000;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    /* Pantalla de inicio centrada con estética SNES */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle, #c8c6cc 0%, #8e8b99 100%);
+      color: #2b2936;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+      text-align: center;
+      border: 8px solid #6b6878;
+    }
+
+    .snes-box {
+      background-color: #4f43ae;
+      border: 4px solid #332a78;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      max-width: 340px;
+      width: 100%;
+    }
+
+    .snes-box h1 {
+      font-size: 22px;
+      color: #ffffff;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+      font-weight: 900;
+    }
+
+    .snes-box p {
+      font-size: 13px;
+      color: #d8d4f2;
+      font-weight: bold;
+    }
+
+    /* Tarjeta del logo que funciona como botón de inicio */
+    #btn-start {
+      background-color: #e6e5ea;
+      border: 3px solid #ffffff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      max-width: 340px;
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    #btn-start:active {
+      transform: scale(0.96);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 👇 ESTA REGLA EVITA QUE EL LOGO SE HAGA GIGANTE 👇 */
+    #btn-start img {
+      width: 100%;
+      max-width: 260px;
+      max-height: 160px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .tap-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #4a4854;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+
+    .tap-badge {
+      background-color: #f4f4f6;
+      color: #4a4854;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 8px 20px;
+      border-radius: 50px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    #game-wrapper {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de inicio: al tocar el logo se inicia el juego y el audio -->
+  <div id="start-screen">
+    <div class="snes-box">
+      <h1>SUPER NINTENDO</h1>
+      <p>ENTERTAINMENT SYSTEM • NFC</p>
+    </div>
+
+    <button id="btn-start" type="button">
+      <img src="1793987586542%20(1).jpg" alt="Pris3D - Toca para iniciar">
+      <span class="tap-title">TOCA EL LOGO PARA INICIAR</span>
+      <span class="tap-badge">START GAME • JUGAR</span>
+    </button>
+  </div>
+
+  <!-- Contenedor donde se carga el emulador -->
+  <div id="game-wrapper">
+    <div id="game"></div>
+  </div>
+
+  <script>
+    document.addEventListener('gesturestart', function (e) {
+      e.preventDefault();
+    });
+
+    document.getElementById('btn-start').addEventListener('click', function () {
+      document.getElementById('start-screen').style.display = 'none';
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        }
+      } catch (e) {}
+
+      window.EJS_player = '#game';
+      window.EJS_core = 'snes';
+      window.EJS_gameUrl = 'dk.sfc';
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_startOnLoaded = true;
+      window.EJS_language = 'es-ES';
+      window.EJS_Buttons = {
+        playPause: true,
+        restart: true,
+        mute: true,
+        settings: false,
+        fullscreen: false,
+        saveState: true,
+        loadState: true,
+        screenRecord: false,
+        gamepad: true,
+        cheat: false,
+        volume: true,
+        quickSave: false,
+        quickLoad: false,
+        screenshot: false,
+        cacheManager: false
+      };
+
+      const script = document.createElement('script');
+      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(script);
+    });
+  </script>
+
+</body>
+</html>
